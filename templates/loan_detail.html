@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Loan #{{ loan.id }} · {{ site_name }}{% endblock %}
+{% block content %}
+<section class="page-header">
+    <div>
+        <h2>Loan #{{ loan.id }}</h2>
+        <p class="muted">
+            Borrower: <strong>{{ borrower.full_name }}</strong>
+            · Status: <span class="pill pill-{{ loan.status }}">{{ loan.status }}</span>
+        </p>
+    </div>
+    <a class="btn btn-ghost" href="{{ url_for('dashboard') if not current_user.is_admin else url_for('admin') }}">&larr; Back</a>
+</section>
+
+<div class="grid-3">
+    <div class="stat">
+        <span class="stat-label">Principal</span>
+        <span class="stat-value">{{ currency }}{{ loan.principal|money }}</span>
+    </div>
+    <div class="stat">
+        <span class="stat-label">Total due</span>
+        <span class="stat-value">{{ currency }}{{ loan.total_due|money }}</span>
+    </div>
+    <div class="stat">
+        <span class="stat-label">Remaining</span>
+        <span class="stat-value">{{ currency }}{{ remaining|money }}</span>
+    </div>
+</div>
+
+<section class="section two-col">
+    <div class="card-form">
+        <h3>Loan summary</h3>
+        <dl class="defs">
+            <dt>Term</dt><dd>{{ loan.term_months }} months</dd>
+            <dt>Monthly payment</dt><dd>{{ currency }}{{ loan.monthly_payment|money }}</dd>
+            <dt>Interest rate</dt><dd>{{ (loan.interest_rate * 100)|round(2) }}% per month</dd>
+            <dt>Total interest</dt><dd>{{ currency }}{{ (loan.total_due - loan.principal)|money }}</dd>
+            <dt>Applied</dt><dd>{{ loan.created_at|datefmt }}</dd>
+            {% if loan.approved_at %}<dt>Approved</dt><dd>{{ loan.approved_at|datefmt }}</dd>{% endif %}
+            {% if loan.due_date %}<dt>Due by</dt><dd>{{ loan.due_date|datefmt }}</dd>{% endif %}
+            <dt>Purpose</dt><dd>{{ loan.purpose }}</dd>
+        </dl>
+    </div>
+
+    <div class="card-form">
+        <h3>Make a payment</h3>
+        {% if loan.status == 'approved' and remaining > 0 and loan.user_id == current_user.id %}
+            <form method="post" action="{{ url_for('make_payment', loan_id=loan.id) }}" class="form">
+                <label>
+                    <span>Amount ({{ currency }})</span>
+                    <input type="number" name="amount" min="1" max="{{ remaining }}" step="0.01"
+                           value="{{ loan.monthly_payment|round(2) }}" required>
+                    <small class="muted">Suggested monthly payment: {{ currency }}{{ loan.monthly_payment|money }}</small>
+                </label>
+                <button type="submit" class="btn btn-primary btn-full">Pay now</button>
+            </form>
+        {% elif loan.status == 'pending' %}
+            <p class="muted">Your application is awaiting review. Payments can be made after approval.</p>
+        {% elif loan.status == 'rejected' %}
+            <p class="muted">This application was not approved.</p>
+        {% elif loan.status == 'paid' %}
+            <p class="muted">This loan has been fully paid. Thank you!</p>
+        {% else %}
+            <p class="muted">Payments are disabled.</p>
+        {% endif %}
+    </div>
+</section>
+
+<section class="section">
+    <h3>Payment history</h3>
+    {% if payments %}
+        <div class="table-wrap">
+            <table class="table">
+                <thead><tr><th>Date</th><th>Amount</th></tr></thead>
+                <tbody>
+                {% for p in payments %}
+                    <tr>
+                        <td>{{ p.paid_at|datefmt('%b %d, %Y %H:%M') }}</td>
+                        <td>{{ currency }}{{ p.amount|money }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="muted">No payments yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

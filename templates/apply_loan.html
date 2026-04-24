@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Apply for a loan · {{ site_name }}{% endblock %}
+{% block content %}
+<section class="page-header">
+    <div>
+        <h2>Apply for a loan</h2>
+        <p class="muted">Fixed rate of {{ (config.rate * 100)|round(2) }}% per month. No hidden fees.</p>
+    </div>
+</section>
+
+<div class="two-col">
+    <form method="post" class="form card-form">
+        <label>
+            <span>Amount ({{ currency }})</span>
+            <input type="number" name="principal" min="{{ config.min_loan }}" max="{{ config.max_loan }}"
+                   step="100" value="{{ form.principal or '' }}" required>
+            <small class="muted">Between {{ currency }}{{ config.min_loan|money }} and {{ currency }}{{ config.max_loan|money }}.</small>
+        </label>
+        <label>
+            <span>Term (months)</span>
+            <input type="number" name="term_months" min="{{ config.min_term }}" max="{{ config.max_term }}"
+                   step="1" value="{{ form.term_months or '' }}" required>
+            <small class="muted">Between {{ config.min_term }} and {{ config.max_term }} months.</small>
+        </label>
+        <label>
+            <span>Purpose</span>
+            <textarea name="purpose" rows="3" required>{{ form.purpose or '' }}</textarea>
+            <small class="muted">Briefly describe what the loan is for.</small>
+        </label>
+        <button type="submit" class="btn btn-primary btn-full">Submit application</button>
+    </form>
+
+    <aside class="side-note">
+        <h4>How repayment works</h4>
+        <p>Total due = principal + (principal × rate × months).</p>
+        <p>Monthly payment = total due ÷ number of months.</p>
+        <p>Example: {{ currency }}10,000 over 6 months at 5% = {{ currency }}13,000 total ({{ currency }}2,166.67/mo).</p>
+        <p class="muted small">Applications are reviewed by an administrator. You'll see status updates on your dashboard.</p>
+    </aside>
+</div>
+{% endblock %}

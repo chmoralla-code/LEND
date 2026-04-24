@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · {{ site_name }}{% endblock %}
+{% block content %}
+<section class="page-header">
+    <div>
+        <h2>Your dashboard</h2>
+        <p class="muted">Track your loans and make payments.</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('apply_loan') }}">+ Apply for loan</a>
+</section>
+
+<section class="grid-3">
+    <div class="stat">
+        <span class="stat-label">Active loans</span>
+        <span class="stat-value">{{ active_count }}</span>
+    </div>
+    <div class="stat">
+        <span class="stat-label">Outstanding balance</span>
+        <span class="stat-value">{{ currency }}{{ total_outstanding|money }}</span>
+    </div>
+    <div class="stat">
+        <span class="stat-label">Total borrowed</span>
+        <span class="stat-value">{{ currency }}{{ total_borrowed|money }}</span>
+    </div>
+</section>
+
+<section class="section">
+    <h3>Your loans</h3>
+    {% if loans %}
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Amount</th>
+                    <th>Term</th>
+                    <th>Monthly</th>
+                    <th>Paid / Due</th>
+                    <th>Status</th>
+                    <th>Applied</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for loan in loans %}
+                    <tr>
+                        <td>#{{ loan.id }}</td>
+                        <td>{{ currency }}{{ loan.principal|money }}</td>
+                        <td>{{ loan.term_months }} mo</td>
+                        <td>{{ currency }}{{ loan.monthly_payment|money }}</td>
+                        <td>{{ currency }}{{ loan.amount_paid|money }} / {{ currency }}{{ loan.total_due|money }}</td>
+                        <td><span class="pill pill-{{ loan.status }}">{{ loan.status }}</span></td>
+                        <td>{{ loan.created_at|datefmt }}</td>
+                        <td><a class="btn btn-sm btn-ghost" href="{{ url_for('loan_detail', loan_id=loan.id) }}">View</a></td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty">
+            <p>You don't have any loans yet.</p>
+            <a class="btn btn-primary" href="{{ url_for('apply_loan') }}">Apply for your first loan</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

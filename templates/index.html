@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ site_name }} — Fast, fair loans{% endblock %}
+{% block content %}
+<section class="hero">
+    <div class="hero-text">
+        <h1>Fast, fair loans in minutes.</h1>
+        <p class="lead">
+            Borrow from {{ currency }}1,000 up to {{ currency }}100,000 with a flat 5% monthly rate.
+            Apply online, get a decision, and manage repayments from your dashboard.
+        </p>
+        <div class="hero-actions">
+            {% if current_user %}
+                <a class="btn btn-primary" href="{{ url_for('apply_loan') }}">Apply for a loan</a>
+                <a class="btn btn-ghost" href="{{ url_for('dashboard') }}">Go to dashboard</a>
+            {% else %}
+                <a class="btn btn-primary" href="{{ url_for('register') }}">Create account</a>
+                <a class="btn btn-ghost" href="{{ url_for('calculator') }}">Try the calculator</a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="hero-card">
+        <h3>Why borrowers pick us</h3>
+        <ul class="feature-list">
+            <li><strong>Transparent.</strong> You see total due and monthly payment before you apply.</li>
+            <li><strong>Flexible.</strong> Choose a 1 to 24 month term.</li>
+            <li><strong>Secure.</strong> Passwords are hashed, sessions are protected.</li>
+            <li><strong>Simple.</strong> No hidden fees, no compounding surprises.</li>
+        </ul>
+    </div>
+</section>
+
+<section class="grid-3">
+    <div class="card">
+        <div class="card-num">1</div>
+        <h4>Sign up</h4>
+        <p>Create a free account in under a minute.</p>
+    </div>
+    <div class="card">
+        <div class="card-num">2</div>
+        <h4>Apply</h4>
+        <p>Pick your amount and term. See the math upfront.</p>
+    </div>
+    <div class="card">
+        <div class="card-num">3</div>
+        <h4>Repay</h4>
+        <p>Make payments anytime from your dashboard.</p>
+    </div>
+</section>
+{% endblock %}

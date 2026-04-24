@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Calculator · {{ site_name }}{% endblock %}
+{% block content %}
+<section class="page-header">
+    <div>
+        <h2>Loan calculator</h2>
+        <p class="muted">See your monthly payment and total due before applying.</p>
+    </div>
+</section>
+
+<div class="two-col">
+    <form method="post" class="form card-form">
+        <label>
+            <span>Amount ({{ currency }})</span>
+            <input type="number" name="principal" min="{{ config.min_loan }}" max="{{ config.max_loan }}"
+                   step="100" value="{{ form.principal or '' }}" required>
+        </label>
+        <label>
+            <span>Term (months)</span>
+            <input type="number" name="term_months" min="{{ config.min_term }}" max="{{ config.max_term }}"
+                   step="1" value="{{ form.term_months or '' }}" required>
+        </label>
+        <button type="submit" class="btn btn-primary btn-full">Calculate</button>
+    </form>
+
+    <div class="card-form">
+        {% if result %}
+            <h3>Your estimate</h3>
+            <dl class="defs">
+                <dt>Principal</dt><dd>{{ currency }}{{ result.principal|money }}</dd>
+                <dt>Term</dt><dd>{{ result.term }} months</dd>
+                <dt>Rate</dt><dd>{{ (result.rate * 100)|round(2) }}% / month</dd>
+                <dt>Interest</dt><dd>{{ currency }}{{ result.interest|money }}</dd>
+                <dt>Total due</dt><dd><strong>{{ currency }}{{ result.total|money }}</strong></dd>
+                <dt>Monthly</dt><dd><strong>{{ currency }}{{ result.monthly|money }}</strong></dd>
+            </dl>
+            {% if current_user %}
+                <a class="btn btn-primary btn-full" href="{{ url_for('apply_loan') }}">Apply for this loan</a>
+            {% else %}
+                <a class="btn btn-primary btn-full" href="{{ url_for('register') }}">Sign up to apply</a>
+            {% endif %}
+        {% else %}
+            <h3>How it works</h3>
+            <p class="muted">Enter an amount and a term to see the total due and your monthly payment.</p>
+            <p class="muted small">We use simple interest at {{ (config.rate * 100)|round(2) }}% per month. Total = principal × (1 + rate × months).</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

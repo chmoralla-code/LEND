@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Log in · {{ site_name }}{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+    <div class="auth-card">
+        <h2>Welcome back</h2>
+        <p class="muted">Log in to manage your loans.</p>
+        <form method="post" class="form">
+            <label>
+                <span>Email</span>
+                <input type="email" name="email" required autofocus>
+            </label>
+            <label>
+                <span>Password</span>
+                <input type="password" name="password" required>
+            </label>
+            <button type="submit" class="btn btn-primary btn-full">Log in</button>
+        </form>
+        <p class="auth-swap">No account yet? <a href="{{ url_for('register') }}">Sign up</a></p>
+        <p class="muted small">
+            Admin demo: <code>admin@lend.ph</code> / <code>admin123</code>
+        </p>
+    </div>
+</div>
+{% endblock %}

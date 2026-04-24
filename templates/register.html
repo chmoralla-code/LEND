@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Sign up · {{ site_name }}{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+    <div class="auth-card">
+        <h2>Create your account</h2>
+        <p class="muted">It takes less than a minute.</p>
+        <form method="post" class="form">
+            <label>
+                <span>Full name</span>
+                <input type="text" name="full_name" value="{{ form.full_name or '' }}" required>
+            </label>
+            <label>
+                <span>Email</span>
+                <input type="email" name="email" value="{{ form.email or '' }}" required>
+            </label>
+            <label>
+                <span>Phone (optional)</span>
+                <input type="tel" name="phone" value="{{ form.phone or '' }}">
+            </label>
+            <label>
+                <span>Password</span>
+                <input type="password" name="password" minlength="6" required>
+            </label>
+            <label>
+                <span>Confirm password</span>
+                <input type="password" name="confirm" minlength="6" required>
+            </label>
+            <button type="submit" class="btn btn-primary btn-full">Create account</button>
+        </form>
+        <p class="auth-swap">Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Admin · {{ site_name }}{% endblock %}
+{% block content %}
+<section class="page-header">
+    <div>
+        <h2>Admin console</h2>
+        <p class="muted">Review applications, monitor the book, and manage users.</p>
+    </div>
+</section>
+
+<section class="grid-3">
+    <div class="stat"><span class="stat-label">Users</span><span class="stat-value">{{ stats.users }}</span></div>
+    <div class="stat"><span class="stat-label">Pending</span><span class="stat-value">{{ stats.pending }}</span></div>
+    <div class="stat"><span class="stat-label">Active</span><span class="stat-value">{{ stats.active }}</span></div>
+    <div class="stat"><span class="stat-label">Paid off</span><span class="stat-value">{{ stats.paid }}</span></div>
+    <div class="stat"><span class="stat-label">Disbursed</span><span class="stat-value">{{ currency }}{{ stats.total_disbursed|money }}</span></div>
+    <div class="stat"><span class="stat-label">Collected</span><span class="stat-value">{{ currency }}{{ stats.total_collected|money }}</span></div>
+</section>
+
+<section class="section">
+    <h3>All loans</h3>
+    {% if loans %}
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Borrower</th>
+                    <th>Amount</th>
+                    <th>Term</th>
+                    <th>Total due</th>
+                    <th>Paid</th>
+                    <th>Status</th>
+                    <th>Applied</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for loan in loans %}
+                    <tr>
+                        <td>#{{ loan.id }}</td>
+                        <td>
+                            <div>{{ loan.full_name }}</div>
+                            <small class="muted">{{ loan.email }}</small>
+                        </td>
+                        <td>{{ currency }}{{ loan.principal|money }}</td>
+                        <td>{{ loan.term_months }} mo</td>
+                        <td>{{ currency }}{{ loan.total_due|money }}</td>
+                        <td>{{ currency }}{{ loan.amount_paid|money }}</td>
+                        <td><span class="pill pill-{{ loan.status }}">{{ loan.status }}</span></td>
+                        <td>{{ loan.created_at|datefmt }}</td>
+                        <td class="actions">
+                            <a class="btn btn-sm btn-ghost" href="{{ url_for('loan_detail', loan_id=loan.id) }}">View</a>
+                            {% if loan.status == 'pending' %}
+                                <form method="post" action="{{ url_for('admin_loan_action', loan_id=loan.id, action='approve') }}" class="inline">
+                                    <button class="btn btn-sm btn-primary" type="submit">Approve</button>
+                                </form>
+                                <form method="post" action="{{ url_for('admin_loan_action', loan_id=loan.id, action='reject') }}" class="inline">
+                                    <button class="btn btn-sm btn-danger" type="submit">Reject</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="muted">No loans yet.</p>
+    {% endif %}
+</section>
+
+<section class="section">
+    <h3>Users</h3>
+    {% if users %}
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                <tr><th>Name</th><th>Email</th><th>Phone</th><th>Loans</th><th>Joined</th></tr>
+                </thead>
+                <tbody>
+                {% for u in users %}
+                    <tr>
+                        <td>{{ u.full_name }}</td>
+                        <td>{{ u.email }}</td>
+                        <td>{{ u.phone or '—' }}</td>
+                        <td>{{ u.loan_count }}</td>
+                        <td>{{ u.created_at|datefmt }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="muted">No users yet.</p>
+    {% endif %}
+</section>
+{% endblock %}
